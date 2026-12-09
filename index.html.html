@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Report Componen Shop</title>
+<style>
+:root{
+  --bg:#090d10;--panel:#151a1f;--panel2:#1b2228;--line:#39434c;--muted:#9aa8b3;
+  --text:#eef4f6;--teal:#078f8d;--teal2:#0ba6a2;--green:#17a34a;--red:#d84e55;--yellow:#d3a534;
+  --shadow:0 18px 55px rgba(0,0,0,.48);--radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{border:1px solid var(--line);background:#28323a;color:var(--text);padding:8px 12px;border-radius:7px;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(1.13);transform:translateY(-1px)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+button.primary{background:var(--teal);border-color:var(--teal)}
+button.success{background:#148c49;border-color:#148c49}
+button.danger{background:#a83a42;border-color:#a83a42}
+button.ghost{background:transparent}
+button.small{padding:5px 8px;font-size:11px}
+input,select,textarea{background:#10161b;color:var(--text);border:1px solid #46525d;border-radius:6px;padding:8px 9px;outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--teal2);box-shadow:0 0 0 2px rgba(11,166,162,.15)}
+input::placeholder,textarea::placeholder{color:#76838d}
+.topbar{height:43px;background:#078986;display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 2px 8px #0007;position:sticky;top:0;z-index:5}
+.brand{font-size:14px;font-weight:700;display:flex;gap:9px;align-items:center;letter-spacing:.1px}
+.brand-mark{width:18px;height:18px;border:2px solid #d6ffff;border-radius:5px;display:inline-grid;place-items:center;font-size:10px}
+.top-actions{display:flex;align-items:center;gap:13px;font-size:11px}
+.top-actions button{padding:5px 9px;background:#0a7775;border-color:#5ac1bf;font-size:11px}
+.app{max-width:1800px;margin:14px auto;padding:0 14px}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;background:#151b20;border:1px solid #313b44;border-radius:10px 10px 0 0;padding:10px 11px}
+.toolbar .spacer{flex:1}
+.toolbar input,.toolbar select{height:32px;font-size:11px;padding:5px 8px}
+.toolbar #searchBox{width:170px}.toolbar #regFilter{width:124px}.toolbar #statusFilter{width:128px}.toolbar #sortBy{width:122px}.toolbar #sortDir{width:60px}
+.toggle{display:flex;gap:7px;align-items:center;color:#d6e2e7;font-size:11px;white-space:nowrap}
+.toggle input{accent-color:var(--teal);width:15px;height:15px}
+.table-card{background:#13191e;border:1px solid #313b44;border-top:0;border-radius:0 0 10px 10px;overflow:hidden;box-shadow:0 8px 28px #0004}
+.table-wrap{overflow:auto;max-height:calc(100vh - 190px);min-height:330px}
+table{border-collapse:collapse;width:100%;min-width:1000px;table-layout:fixed}
+thead th{position:sticky;top:0;z-index:2;background:#078f8d;color:#fff;font-size:11px;text-align:left;padding:8px 7px;border-right:1px solid #087a78;border-bottom:1px solid #0a6664;white-space:nowrap}
+tbody td{font-size:11px;padding:7px;border-right:1px solid #39434a;border-bottom:1px solid #39434a;vertical-align:middle;overflow-wrap:anywhere}
+tbody tr:nth-child(even){background:#1a2025}tbody tr:hover{background:#243238}
+tbody tr.selected-row{background:#173c40}
+th:nth-child(1),td:nth-child(1){width:36px;text-align:center}th:nth-child(2),td:nth-child(2){width:48px;text-align:center}th:nth-child(3),td:nth-child(3){width:85px}th:nth-child(4),td:nth-child(4){width:110px}th:nth-child(5),td:nth-child(5){width:auto}th:nth-child(6),td:nth-child(6){width:62px}th:nth-child(7),td:nth-child(7){width:82px}th:nth-child(8),td:nth-child(8){width:116px}th:nth-child(9),td:nth-child(9){width:190px}th:nth-child(10),td:nth-child(10){width:73px}
+input[type=checkbox]{accent-color:#078f8d;cursor:pointer;width:14px;height:14px;vertical-align:middle}
+.status{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.green{background:#23bf77}.dot.yellow{background:#e5b83d}.dot.red{background:#e15a60}.dot.blue{background:#57a7d8}
+.row-actions{display:flex;gap:4px}.row-actions button{padding:3px 6px;font-size:10px}
+.table-footer{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;color:#b5c1c8;font-size:11px;background:#151b20}
+.pager{display:flex;gap:6px;align-items:center}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.note{color:var(--muted);font-size:10px;margin:8px 2px}
+/* login */
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(140deg,#101a21 0%,#243d4a 52%,#10181d 100%);position:relative;overflow:hidden}
+.login-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,transparent 42%,rgba(0,0,0,.35)),radial-gradient(ellipse at 75% 20%,rgba(29,191,180,.22),transparent 42%)}
+.login-card{position:relative;z-index:1;width:min(360px,100%);padding:26px;border:1px solid #66798466;border-radius:13px;background:#111a20eF;box-shadow:var(--shadow)}
+.login-logo{text-align:center;font-size:25px;font-weight:800;letter-spacing:2px;color:#15b9b4;margin:4px 0 20px}.login-title{text-align:center;margin:0 0 18px;font-size:16px}.login-card label{display:block;font-size:11px;color:#bfccd2;margin:12px 0 5px}.login-card input{width:100%;height:38px}.login-card button{width:100%;margin-top:18px;height:38px}.login-help{text-align:center;color:#95a7b1;font-size:10px;margin-top:15px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.overlay.show{display:flex}.modal{width:min(920px,100%);max-height:92vh;overflow:auto;background:#171d22;border:1px solid #3d4852;border-radius:12px;box-shadow:var(--shadow)}
+.modal.narrow{width:min(540px,100%)}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 17px;border-bottom:1px solid #35404a;position:sticky;top:0;background:#171d22;z-index:2}
+.modal-head h2{font-size:14px;margin:0;letter-spacing:.3px}.close-x{background:transparent;border:0;font-size:22px;line-height:1;padding:0 4px;color:#9caab3}
+.modal-body{padding:16px}.modal-foot{display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid #35404a;position:sticky;bottom:0;background:#171d22;z-index:2}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{color:#aebdc6;font-size:10px;text-transform:uppercase;letter-spacing:.4px}.field input,.field select,.field textarea{width:100%;height:35px;font-size:12px}.field textarea{height:70px;resize:vertical}.section-label{color:#23bcb5;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.6px;margin:5px 0 9px}.shift-panel{border:1px solid #35414a;border-radius:8px;padding:12px;margin-bottom:12px;background:#11171b}.shift-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.shift-grid .field input,.shift-grid .field select{height:34px}.global-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:15px}.subhead{font-size:11px;font-weight:700;color:#dce7eb;margin:2px 0 8px}
+.confirm-list{max-height:180px;overflow:auto;border:1px solid #38434b;border-radius:7px;margin-top:10px}.confirm-list div{padding:7px 9px;border-bottom:1px solid #303a42;font-size:11px}.confirm-list div:last-child{border-bottom:0}.confirm-box{background:#10171b;border:1px solid #35414a;border-radius:8px;padding:12px;margin-bottom:10px}.confirm-box strong{color:#eaf5f5}.muted{color:var(--muted)}.warn{color:#edc86e;font-size:11px;margin-top:8px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:50;background:#152d2f;border:1px solid #177c7a;color:#dff9f7;padding:11px 14px;border-radius:8px;box-shadow:var(--shadow);max-width:min(420px,calc(100vw - 36px));display:none}.toast.show{display:block;animation:fadein .2s ease}@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.app{padding:0 8px;margin:8px auto}.topbar{padding:0 9px}.top-actions{gap:6px}.top-actions .date-label{display:none}.toolbar{gap:6px}.toolbar .spacer{display:none}.toolbar #searchBox{flex:1;min-width:140px}.toolbar #regFilter{flex:1}.toolbar #statusFilter{flex:1}.toolbar #sortBy{flex:1}.global-grid{grid-template-columns:1fr 1fr}.shift-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.modal{max-height:96vh}.table-wrap{max-height:calc(100vh - 220px)}}
+@media(max-width:430px){.brand{font-size:12px}.top-actions{font-size:10px}.global-grid{grid-template-columns:1fr 1fr}.shift-grid{grid-template-columns:1fr 1fr}.modal-body{padding:11px}.modal-foot{flex-wrap:wrap}.modal-foot button{flex:1}}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-screen">
+  <form class="login-card" id="loginForm">
+    <div class="login-logo">MNT&nbsp; | &nbsp;SHOP</div>
+    <h1 class="login-title">Daily Report Componen Shop</h1>
+    <label for="loginUser">User ID</label><input id="loginUser" autocomplete="username" value="" required placeholder="Enter user ID">
+    <label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" required placeholder="Enter password">
+    <div id="loginError" style="color:#ff9b9b;font-size:11px;margin-top:9px;display:none">User ID atau password tidak sesuai.</div>
+    <button class="primary" type="submit">LOGIN</button>
+    <div class="login-help">Demo access · User ID: <b>user</b> · Password: <b>user</b></div>
+  </form>
+</div>
+<div id="mainApp" style="display:none">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">M</span><span>Daily Report Componen Shop</span></div>
+    <div class="top-actions"><span class="date-label" id="topDate"></span><span id="signedUser">user</span><button onclick="logout()">Logout</button></div>
+  </header>
+  <main class="app">
+    <section class="toolbar">
+      <label class="toggle"><input type="checkbox" id="selectAll"> Select All</label>
+      <button class="primary" id="dailyReportBtn">Daily Report</button>
+      <button id="addBtn">+ Add Data</button>
+      <button id="copyBtn" disabled>Copy</button>
+      <button id="archiveBtn" disabled>Archive Selected</button>
+      <button id="restoreBtn" style="display:none" disabled>Restore Selected</button>
+      <button id="archivedToggle">Show Archived</button>
+      <input id="searchBox" placeholder="Search..." aria-label="Search">
+      <input id="regFilter" placeholder="Filter A/C Reg" aria-label="Filter A/C Registration">
+      <select id="statusFilter" aria-label="Filter document status"><option value="">All Status</option><option>OPEN</option><option>IN PROGRESS</option><option>COMPLETED</option><option>EVALUATED</option><option>DEPLOYED</option><option>NEED WO</option></select>
+      <select id="sortBy" aria-label="Sort by"><option value="acReg">Sort: A/C Reg</option><option value="order">Sort: Order</option><option value="description">Sort: Description</option><option value="docStatus">Sort: Doc Status</option><option value="doc">Sort: Doc</option></select>
+      <select id="sortDir" aria-label="Sort direction"><option value="asc">A-Z</option><option value="desc">Z-A</option></select>
+      <span class="spacer"></span>
+      <button class="small ghost" id="backupBtn">Backup</button>
+      <button class="small ghost" id="importBtn">Import</button><input type="file" id="importFile" accept="application/json,.json" hidden>
+    </section>
+    <section class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>No</th><th>Report</th><th>A/C Reg</th><th>Order</th><th>Description</th><th>Doc</th><th>Position</th><th>Doc Status</th><th>Remark PE</th><th>Action</th></tr></thead>
+          <tbody id="dataRows"></tbody>
+        </table>
+        <div id="emptyState" class="empty" style="display:none">Tidak ada data yang sesuai dengan pencarian atau filter.</div>
+      </div>
+      <div class="table-footer"><span id="rowCount">0 records</span><span class="pager"><span id="selectedCount">0 selected</span></span></div>
+    </section>
+    <div class="note">Data tersimpan di browser ini. Gunakan tombol Backup secara berkala untuk menyimpan salinan JSON.</div>
+  </main>
+</div>
+
+<!-- Data editor -->
+<div class="overlay" id="dataOverlay">
+  <div class="modal narrow">
+    <div class="modal-head"><h2 id="dataModalTitle">ADD MAINTENANCE DATA</h2><button class="close-x" onclick="closeOverlay('dataOverlay')">×</button></div>
+    <form id="dataForm">
+      <div class="modal-body">
+        <input type="hidden" id="editId">
+        <div class="form-grid">
+          <div class="field"><label>A/C Registration *</label><input id="fAcReg" required placeholder="e.g. PK-XXX"></div>
+          <div class="field"><label>Order Number *</label><input id="fOrder" required placeholder="Work order / reference no."></div>
+          <div class="field" style="grid-column:1/-1"><label>Description *</label><textarea id="fDescription" required placeholder="Maintenance work description"></textarea></div>
+          <div class="field"><label>Doc</label><input id="fDoc" list="docOptions" placeholder="MDR / PDS / JC"><datalist id="docOptions"><option value="MDR"><option value="PDS"><option value="JC"><option value="EO"></datalist></div>
+          <div class="field"><label>Position</label><input id="fPosition" list="positionOptions" placeholder="WIP / INCOMING"><datalist id="positionOptions"><option value="WIP"><option value="INCOMING"><option value="HOLD"><option value="OUTGOING"></datalist></div>
+          <div class="field"><label>Document Status</label><input id="fStatus" list="statusOptions" placeholder="COMPLETED / EVALUATED"><datalist id="statusOptions"><option value="OPEN"><option value="IN PROGRESS"><option value="COMPLETED"><option value="EVALUATED"><option value="DEPLOYED"><option value="NEED WO"></datalist></div>
+          <div class="field"><label>Remark PE</label><input id="fRemark" placeholder="Additional remarks"></div>
+        </div>
+        <div class="warn">Kolom bertanda * wajib diisi. Semua nilai dapat diubah kembali melalui tombol Edit.</div>
+      </div>
+      <div class="modal-foot"><button type="button" class="ghost" onclick="closeOverlay('dataOverlay')">Cancel</button><button class="primary" type="submit">Save Data</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Daily report form -->
+<div class="overlay" id="reportOverlay">
+  <div class="modal">
+    <div class="modal-head"><h2>DAILY REPORT · SHIFT HAND OVER</h2><button class="close-x" onclick="closeOverlay('reportOverlay')">×</button></div>
+    <form id="reportForm">
+      <div class="modal-body">
+        <div class="section-label">REPORT INFORMATION</div>
+        <div class="global-grid">
+          <div class="field"><label>Date *</label><input type="date" id="rDate" required></div>
+          <div class="field"><label>Aircraft Registration</label><input id="rAcReg" readonly></div>
+          <div class="field"><label>Type of Inspection</label><input id="rInspection" placeholder="e.g. STRUCTURAL / ROUTINE"></div>
+          <div class="field"><label>Work Order No.</label><input id="rWorkOrder" readonly></div>
+          <div class="field"><label>Hangar In Date</label><input type="date" id="rHangarIn"></div>
+          <div class="field"><label>Hangar Out Date</label><input type="date" id="rHangarOut"></div>
+        </div>
+        <div class="shift-panel">
+          <div class="section-label">SHIFT OUT · OUTGOING CREW</div>
+          <div class="shift-grid">
+            <div class="field"><label>Supervisor Name *</label><input id="outSupervisor" required placeholder="Supervisor"></div>
+            <div class="field"><label>Supervisor ID</label><input id="outSupervisorId" placeholder="ID number"></div>
+            <div class="field"><label>Crew *</label><input id="outCrew" required placeholder="CREW A"></div>
+            <div class="field"><label>Shift *</label><select id="outShift" required><option value="">Select shift</option><option>MORNING SHIFT</option><option>AFTERNOON SHIFT</option><option>NIGHT SHIFT</option></select></div>
+            <div class="field"><label>Time *</label><input type="time" id="outTime" required></div>
+            <div class="field"><label>Manager Name</label><input id="outManager" placeholder="Manager"></div>
+            <div class="field"><label>Manager ID</label><input id="outManagerId" placeholder="ID number"></div>
+          </div>
+        </div>
+        <div class="shift-panel">
+          <div class="section-label">SHIFT IN · INCOMING CREW</div>
+          <div class="shift-grid">
+            <div class="field"><label>Supervisor Name *</label><input id="inSupervisor" required placeholder="Supervisor"></div>
+            <div class="field"><label>Supervisor ID</label><input id="inSupervisorId" placeholder="ID number"></div>
+            <div class="field"><label>Crew *</label><input id="inCrew" required placeholder="CREW B"></div>
+            <div class="field"><label>Shift *</label><select id="inShift" required><option value="">Select shift</option><option>MORNING SHIFT</option><option>AFTERNOON SHIFT</option><option>NIGHT SHIFT</option></select></div>
+            <div class="field"><label>Time *</label><input type="time" id="inTime" required></div>
+            <div class="field"><label>Manager Name</label><input id="inManager" placeholder="Manager"></div>
+            <div class="field"><label>Manager ID</label><input id="inManagerId" placeholder="ID number"></div>
+          </div>
+        </div>
+        <div class="subhead">Selected maintenance orders (<span id="reportOrderCount">0</span>)</div>
+        <div class="confirm-list" id="reportSelectedList"></div>
+        <div class="warn">Periksa kembali data shift dan pekerjaan. PDF dan WhatsApp baru dibuat setelah Anda meninjau dan mengonfirmasi laporan.</div>
+      </div>
+      <div class="modal-foot"><button type="button" class="ghost" onclick="closeOverlay('reportOverlay')">Cancel</button><button type="submit" class="primary">Review &amp; Confirm</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal narrow">
+    <div class="modal-head"><h2>CONFIRMATION · HAND OVER REPORT</h2><button class="close-x" onclick="closeOverlay('confirmOverlay')">×</button></div>
+    <div class="modal-body">
+      <div class="confirm-box" id="confirmSummary"></div>
+      <div class="confirm-list" id="confirmOrderList"></div>
+      <div class="warn">Konfirmasi ini hanya membuat file PDF atau membuka WhatsApp dengan pesan terisi. Pesan tidak dikirim otomatis.</div>
+    </div>
+    <div class="modal-foot"><button class="ghost" onclick="backToReport()">Back to Edit</button><button class="success" id="whatsAppBtn">Send WhatsApp</button><button class="primary" id="pdfBtn">Download PDF</button></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+'use strict';
+const LOGIN_USER='user', LOGIN_PASS='user';
+const DATA_KEY='dr_componen_shop_data_v1';
+const REPORT_KEY='dr_componen_shop_report_v1';
+const seedData=[
+ {acReg:'DQ-FIX',order:'6033908',description:'ATR72 LEADING EDGE ASSY - AIR INTAKE',doc:'PDS',position:'WIP',docStatus:'DEPLOYED',remark:''},
+ {acReg:'PK-GTA',order:'806319264',description:'[RADOME A320] EX PK-GTA PN D53132110000 SN RADSA10423',doc:'MDR',position:'WIP',docStatus:'EVALUATED',remark:''},
+ {acReg:'PK-GLT',order:'806296805',description:'A320 RADOME',doc:'MDR',position:'WIP',docStatus:'COMPLETED',remark:''},
+ {acReg:'RETAIL',order:'6033846',description:'LEADING EDGE ASSY - LH',doc:'PDS',position:'INCOMING',docStatus:'NEED WO',remark:''},
+ {acReg:'PK-GIV',order:'806277556',description:'DEICER WING POS 515 HAS TEAR',doc:'MDR',position:'WIP',docStatus:'COMPLETED',remark:''},
+ {acReg:'PK-GIV',order:'806277555',description:'DEICER WING POS 613 HAS TEAR',doc:'MDR',position:'WIP',docStatus:'EVALUATED',remark:''},
+ {acReg:'YI-AV73',order:'806276483',description:'DEICER AIR INTAKE ENG #2 FOUND LEAK',doc:'PDS',position:'WIP',docStatus:'COMPLETED',remark:''},
+ {acReg:'YI-AV73',order:'806276482',description:'DEICER AIR INTAKE ENG #1 FOUND DISBOND',doc:'PDS',position:'WIP',docStatus:'COMPLETED',remark:''},
+ {acReg:'YI-AV73',order:'806276486',description:'DEICER WING POS 513 FOUND MULTIPLE HOLE',doc:'MDR',position:'INCOMING',docStatus:'COMPLETED',remark:''},
+ {acReg:'PK-GLV',order:'806271235',description:'NOSE RADOME A320',doc:'MDR',position:'WIP',docStatus:'DEPLOYED',remark:'PROGRESS REPAIR'},
+ {acReg:'PK-GMM',order:'512225248',description:'EXHAUST NOZZLE CFM56-7B',doc:'PDS',position:'WIP',docStatus:'COMPLETED',remark:''},
+ {acReg:'PK-GJQ',order:'806241537',description:'RH WING RUBBER BOOT #615 TEAR',doc:'MDR',position:'INCOMING',docStatus:'EVALUATED',remark:''},
+ {acReg:'PK-GJQ',order:'806241528',description:'LH WING RUBBER BOOT #615 TEAR',doc:'MDR',position:'INCOMING',docStatus:'EVALUATED',remark:''},
+ {acReg:'RP-C783',order:'806222716',description:'REPLACEMENT OF ATR72 AIRCRAFT DEICER BOOTS',doc:'JC',position:'WIP',docStatus:'COMPLETED',remark:''},
+ {acReg:'9M-SLB',order:'6033536',description:'B737-800 INBOARD FORE FLAP',doc:'PDS',position:'WIP',docStatus:'COMPLETED',remark:''},
+ {acReg:'9M-SLB',order:'6033535',description:'B737-800 INBOARD AFT FLAP',doc:'PDS',position:'WIP',docStatus:'COMPLETED',remark:''},
+ {acReg:'PK-GQR',order:'806232446',description:'NOSE RADOME A320',doc:'MDR',position:'WIP',docStatus:'DEPLOYED',remark:'PROGRESS PAINTING AT TCS'},
+ {acReg:'PK-GOE',order:'806195893',description:'NOSE RADOME ERODED',doc:'MDR',position:'INCOMING',docStatus:'EVALUATED',remark:''}
+].map((r,i)=>({...r,id:'seed-'+(i+1),archived:false}));
+const memoryStorage={};
+function storageGet(key){try{return window.localStorage.getItem(key);}catch(e){return Object.prototype.hasOwnProperty.call(memoryStorage,key)?memoryStorage[key]:null;}}
+function storageSet(key,value){try{window.localStorage.setItem(key,String(value));}catch(e){memoryStorage[key]=String(value);}}
+function sessionGet(key){try{return window.sessionStorage.getItem(key);}catch(e){return memoryStorage['session:'+key]??null;}}
+function sessionSet(key,value){try{window.sessionStorage.setItem(key,String(value));}catch(e){memoryStorage['session:'+key]=String(value);}}
+function sessionRemove(key){try{window.sessionStorage.removeItem(key);}catch(e){delete memoryStorage['session:'+key];}}
+let rows=loadData();
+let selected=new Set();
+let showArchived=false;
+let currentReport=null;
+function loadData(){try{const raw=storageGet(DATA_KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed;}}catch(e){}return seedData.map(x=>({...x}));}
+function saveData(){storageSet(DATA_KEY,JSON.stringify(rows));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uuid(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);}
+function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function timeNow(){const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;}
+function prettyDate(value){if(!value)return 'N/A';const d=new Date(value+'T00:00:00');return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).replace(/ /g,'-');}
+function fullDate(value){if(!value)return 'N/A';return new Date(value+'T00:00:00').toLocaleDateString('en-US',{weekday:'long',day:'2-digit',month:'short',year:'numeric'});}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),3500);}
+function openOverlay(id){document.getElementById(id).classList.add('show');}
+function closeOverlay(id){document.getElementById(id).classList.remove('show');}
+function login(){document.getElementById('loginScreen').style.display='none';document.getElementById('mainApp').style.display='block';sessionSet('dr_componen_shop_login','1');document.getElementById('topDate').textContent=fullDate(todayISO());renderTable();}
+function logout(){sessionRemove('dr_componen_shop_login');document.getElementById('mainApp').style.display='none';document.getElementById('loginScreen').style.display='grid';document.getElementById('loginPass').value='';}
+document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();const ok=document.getElementById('loginUser').value===LOGIN_USER&&document.getElementById('loginPass').value===LOGIN_PASS;document.getElementById('loginError').style.display=ok?'none':'block';if(ok)login();});
+if(sessionGet('dr_componen_shop_login')==='1')login();
+function statusDot(s){const v=String(s||'').toUpperCase();if(v==='COMPLETED')return 'green';if(v==='OPEN'||v==='NEED WO')return 'red';if(v==='DEPLOYED'||v==='EVALUATED'||v==='IN PROGRESS')return 'yellow';return 'blue';}
+function filteredRows(){const q=document.getElementById('searchBox').value.trim().toLowerCase();const reg=document.getElementById('regFilter').value.trim().toLowerCase();const status=document.getElementById('statusFilter').value;const key=document.getElementById('sortBy').value;const dir=document.getElementById('sortDir').value;let arr=rows.filter(r=>showArchived?!!r.archived:!r.archived);arr=arr.filter(r=>{const all=[r.acReg,r.order,r.description,r.doc,r.position,r.docStatus,r.remark].join(' ').toLowerCase();return (!q||all.includes(q))&&(!reg||String(r.acReg).toLowerCase().includes(reg))&&(!status||r.docStatus===status);});arr.sort((a,b)=>String(a[key]??'').localeCompare(String(b[key]??''),undefined,{numeric:true,sensitivity:'base'})*(dir==='asc'?1:-1));return arr;}
+function renderTable(){const arr=filteredRows();const body=document.getElementById('dataRows');body.innerHTML='';document.getElementById('emptyState').style.display=arr.length?'none':'block';arr.forEach((r,i)=>{const tr=document.createElement('tr');if(selected.has(r.id))tr.classList.add('selected-row');tr.innerHTML=`<td>${i+1}</td><td><input type="checkbox" aria-label="Include ${esc(r.order)} in report" ${selected.has(r.id)?'checked':''} onchange="toggleSelect('${esc(r.id)}',this.checked)"></td><td>${esc(r.acReg)}</td><td>${esc(r.order)}</td><td>${esc(r.description)}</td><td>${esc(r.doc||'')}</td><td>${esc(r.position||'')}</td><td><span class="status"><i class="dot ${statusDot(r.docStatus)}"></i>${esc(r.docStatus||'')}</span></td><td>${esc(r.remark||'')}</td><td><div class="row-actions"><button class="small" onclick="editRow('${esc(r.id)}')">Edit</button><button class="small" onclick="toggleArchiveOne('${esc(r.id)}')">${r.archived?'Restore':'Archive'}</button></div></td>`;body.appendChild(tr);});document.getElementById('rowCount').textContent=`${arr.length} record${arr.length===1?'':'s'}${showArchived?' · archived':''}`;document.getElementById('selectedCount').textContent=`${selected.size} selected`;document.getElementById('selectAll').checked=arr.length>0&&arr.every(r=>selected.has(r.id));document.getElementById('copyBtn').disabled=selected.size===0;document.getElementById('archiveBtn').disabled=selected.size===0||showArchived;document.getElementById('restoreBtn').disabled=selected.size===0||!showArchived;document.getElementById('restoreBtn').style.display=showArchived?'inline-block':'none';}
+function toggleSelect(id,checked){if(checked)selected.add(id);else selected.delete(id);renderTable();}
+document.getElementById('selectAll').addEventListener('change',e=>{filteredRows().forEach(r=>e.target.checked?selected.add(r.id):selected.delete(r.id));renderTable();});
+['searchBox','regFilter','statusFilter','sortBy','sortDir'].forEach(id=>document.getElementById(id).addEventListener(id==='searchBox'||id==='regFilter'?'input':'change',renderTable));
+document.getElementById('archivedToggle').addEventListener('click',()=>{showArchived=!showArchived;document.getElementById('archivedToggle').textContent=showArchived?'Hide Archived':'Show Archived';selected.clear();renderTable();});
+document.getElementById('addBtn').addEventListener('click',()=>openEditor(null));
+function openEditor(r){document.getElementById('dataForm').reset();document.getElementById('editId').value=r?.id||'';document.getElementById('dataModalTitle').textContent=r?'EDIT MAINTENANCE DATA':'ADD MAINTENANCE DATA';document.getElementById('fAcReg').value=r?.acReg||'';document.getElementById('fOrder').value=r?.order||'';document.getElementById('fDescription').value=r?.description||'';document.getElementById('fDoc').value=r?.doc||'MDR';document.getElementById('fPosition').value=r?.position||'WIP';document.getElementById('fStatus').value=r?.docStatus||'OPEN';document.getElementById('fRemark').value=r?.remark||'';openOverlay('dataOverlay');}
+function editRow(id){const r=rows.find(x=>x.id===id);if(r)openEditor(r);}
+document.getElementById('dataForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('editId').value;const obj={id:id||uuid(),acReg:document.getElementById('fAcReg').value.trim().toUpperCase(),order:document.getElementById('fOrder').value.trim(),description:document.getElementById('fDescription').value.trim(),doc:document.getElementById('fDoc').value,position:document.getElementById('fPosition').value,docStatus:document.getElementById('fStatus').value,remark:document.getElementById('fRemark').value.trim(),archived:false};if(!obj.acReg||!obj.order||!obj.description)return;if(id){const idx=rows.findIndex(x=>x.id===id);if(idx>=0)obj.archived=!!rows[idx].archived,rows[idx]=obj;}else rows.unshift(obj);saveData();closeOverlay('dataOverlay');renderTable();showToast(id?'Data maintenance berhasil diperbarui.':'Data maintenance berhasil ditambahkan.');});
+function toggleArchiveOne(id){const r=rows.find(x=>x.id===id);if(!r)return;r.archived=!r.archived;selected.delete(id);saveData();renderTable();showToast(r.archived?'Data diarsipkan.':'Data dipulihkan.');}
+document.getElementById('archiveBtn').addEventListener('click',()=>{let n=0;rows.forEach(r=>{if(selected.has(r.id)){r.archived=true;selected.delete(r.id);n++;}});saveData();renderTable();showToast(`${n} data dipindahkan ke arsip.`);});
+document.getElementById('restoreBtn').addEventListener('click',()=>{let n=0;rows.forEach(r=>{if(selected.has(r.id)){r.archived=false;selected.delete(r.id);n++;}});saveData();renderTable();showToast(`${n} data dipulihkan dari arsip.`);});
+document.getElementById('copyBtn').addEventListener('click',()=>{const copies=rows.filter(r=>selected.has(r.id)).map(r=>({...r,id:uuid(),order:r.order+'-COPY',archived:false}));rows.unshift(...copies);selected.clear();saveData();renderTable();showToast(`${copies.length} data berhasil disalin. Periksa Order Number sebelum digunakan.`);});
+function chosenRows(){return rows.filter(r=>selected.has(r.id)&&!r.archived);}
+document.getElementById('dailyReportBtn').addEventListener('click',()=>{const chosen=chosenRows();if(!chosen.length){showToast('Pilih minimal satu pekerjaan melalui checkbox Report terlebih dahulu.');return;}document.getElementById('reportForm').reset();document.getElementById('rDate').value=todayISO();const uniqueRegs=[...new Set(chosen.map(r=>r.acReg))];document.getElementById('rAcReg').value=uniqueRegs.length===1?uniqueRegs[0]:'N/A';document.getElementById('rWorkOrder').value=chosen.length===1?chosen[0].order:'N/A';document.getElementById('outTime').value=timeNow();document.getElementById('inTime').value=timeNow();document.getElementById('reportOrderCount').textContent=chosen.length;document.getElementById('reportSelectedList').innerHTML=chosen.map((r,i)=>`<div>${i+1}. <b>${esc(r.acReg)}</b> · ${esc(r.order)} · ${esc(r.description)}</div>`).join('');openOverlay('reportOverlay');});
+function readReportForm(){const v=id=>document.getElementById(id).value.trim();return {date:v('rDate'),acReg:v('rAcReg')||'N/A',inspection:v('rInspection')||'N/A',workOrder:v('rWorkOrder')||'N/A',hangarIn:v('rHangarIn'),hangarOut:v('rHangarOut'),out:{supervisor:v('outSupervisor'),supervisorId:v('outSupervisorId')||'-',crew:v('outCrew'),shift:v('outShift'),time:v('outTime'),manager:v('outManager')||'-',managerId:v('outManagerId')||'-'},in:{supervisor:v('inSupervisor'),supervisorId:v('inSupervisorId')||'-',crew:v('inCrew'),shift:v('inShift'),time:v('inTime'),manager:v('inManager')||'-',managerId:v('inManagerId')||'-'},orders:chosenRows()};}
+document.getElementById('reportForm').addEventListener('submit',e=>{e.preventDefault();const r=readReportForm();if(!r.orders.length){showToast('Tidak ada pekerjaan yang dipilih.');return;}if(!r.date||!r.out.supervisor||!r.out.crew||!r.out.shift||!r.out.time||!r.in.supervisor||!r.in.crew||!r.in.shift||!r.in.time){showToast('Lengkapi semua kolom wajib pada Shift Out dan Shift In.');return;}currentReport=r;document.getElementById('confirmSummary').innerHTML=`<div><strong>Date:</strong> ${esc(prettyDate(r.date))}</div><div><strong>Aircraft Registration:</strong> ${esc(r.acReg)}</div><div><strong>Outgoing:</strong> ${esc(r.out.crew)} · ${esc(r.out.shift)} · ${esc(r.out.supervisor)}</div><div><strong>Incoming:</strong> ${esc(r.in.crew)} · ${esc(r.in.shift)} · ${esc(r.in.supervisor)}</div><div><strong>Selected orders:</strong> ${r.orders.length}</div>`;document.getElementById('confirmOrderList').innerHTML=r.orders.map((x,i)=>`<div>${i+1}. ${esc(x.acReg)} / ${esc(x.order)} — ${esc(x.docStatus)}</div>`).join('');closeOverlay('reportOverlay');openOverlay('confirmOverlay');});
+function backToReport(){closeOverlay('confirmOverlay');openOverlay('reportOverlay');}
+function reportWorkloadText(r){const total=r.orders.length;const closed=r.orders.filter(x=>x.docStatus==='COMPLETED').length;const open=r.orders.filter(x=>['OPEN','NEED WO'].includes(x.docStatus)).length;const progress=total-closed-open;return `*DAILY WORKLOAD REPORT*\n*COMPONEN SHOP*\n${r.out.shift} | ${fullDate(r.date)}\n*TOTAL: ${total} ORDER*\n*${open} OPEN · ${progress} PROGRESS · ${closed} CLOSED*\n\n`+r.orders.map((x,i)=>`${i+1}. *${x.acReg}* | ORDER: ${x.order}\n   ${x.description}\n   DOC: ${x.doc||'-'} | POS: ${x.position||'-'} | STATUS: ${x.docStatus||'-'}\n   REMARK: ${x.remark||'-'}`).join('\n')+`\n\n*HAND OVER MAINTENANCE STATUS*\nDate: ${prettyDate(r.date)}\nAircraft Registration: ${r.acReg}\nType of Inspection: ${r.inspection}\nWork Order No.: ${r.workOrder}\nHangar In Date: ${prettyDate(r.hangarIn)}\nHangar Out Date: ${prettyDate(r.hangarOut)}\n\n*SHIFT OUT / OUTGOING CREW*\nSupervisor: ${r.out.supervisor} (${r.out.supervisorId})\nCrew: ${r.out.crew}\nShift: ${r.out.shift}\nTime: ${r.out.time}\nManager: ${r.out.manager} (${r.out.managerId})\n\n*SHIFT IN / INCOMING CREW*\nSupervisor: ${r.in.supervisor} (${r.in.supervisorId})\nCrew: ${r.in.crew}\nShift: ${r.in.shift}\nTime: ${r.in.time}\nManager: ${r.in.manager} (${r.in.managerId})\n\nGenerated by Daily Report Componen Shop`;}
+document.getElementById('whatsAppBtn').addEventListener('click',()=>{if(!currentReport)return;const url='https://wa.me/?text='+encodeURIComponent(reportWorkloadText(currentReport));const w=window.open(url,'_blank','noopener,noreferrer');if(!w){showToast('Pop-up diblokir browser. Izinkan pop-up untuk membuka WhatsApp.');}else showToast('WhatsApp dibuka dengan pesan laporan yang sudah disiapkan. Periksa penerima lalu kirim.');});
+document.getElementById('pdfBtn').addEventListener('click',()=>{if(!currentReport)return;try{const blob=buildReportPdf(currentReport);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`Daily_Report_Componen_Shop_${currentReport.date||todayISO()}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);showToast('PDF berhasil dibuat dan diunduh.');}catch(err){console.error(err);showToast('PDF tidak dapat dibuat: '+err.message);}});
+// Self-contained PDF writer: A4 landscape, Helvetica built-in fonts, no external library.
+function pdfSafe(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[–—]/g,'-').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E]/g,' ');}
+function pdfEsc(v){return pdfSafe(v).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+function wrapPdf(v,max){const words=pdfSafe(v).split(/\s+/);const lines=[];let line='';for(const word of words){const next=line?line+' '+word:word;if(next.length>max&&line){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);return lines.length?lines:[''];}
+function buildReportPdf(r){
+ const W=842,H=595,margin=18,tableX=margin,tableW=W-2*margin;const orders=r.orders||[];const pageCapacity=13;const pages=[];for(let i=0;i<orders.length;i+=pageCapacity)pages.push(orders.slice(i,i+pageCapacity));if(!pages.length)pages.push([]);
+ const commands=[];
+ const line=(x1,y1,x2,y2,w=.5)=>commands.push(`q ${w} w 0 0 0 RG ${x1.toFixed(2)} ${(H-y1).toFixed(2)} m ${x2.toFixed(2)} ${(H-y2).toFixed(2)} l S Q`);
+ const rect=(x,y,w,h,fill=false)=>commands.push(`q ${fill?'0.94 0.95 0.96 rg ':'0 0 0 RG 0.55 w '}${x.toFixed(2)} ${(H-y-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill?'f':'S'} Q`);
+ const txt=(x,y,size,s,bold=false)=>{commands.push(`BT /${bold?'F2':'F1'} ${size} Tf 0 0 0 rg 1 0 0 1 ${x.toFixed(2)} ${(H-y-size).toFixed(2)} Tm (${pdfEsc(s)}) Tj ET`);};
+ const centered=(y,size,s,bold=false)=>{const approx=pdfSafe(s).length*size*(bold?.56:.52);txt(Math.max(margin,(W-approx)/2),y,size,s,bold);};
+ const labelValue=(x,y,label,value,labelWidth,maxChars)=>{txt(x,y,7.2,label,true);const lines=wrapPdf(value||'N/A',maxChars);lines.slice(0,2).forEach((ln,i)=>txt(x+labelWidth,y+i*8,7.2,ln));};
+ const statusCode=s=>{const v=String(s||'').toUpperCase();if(v==='COMPLETED')return 'C';if(v==='OPEN'||v==='NEED WO')return 'O';return 'P';};
+ const pageStreams=[];
+ pages.forEach((pageOrders,pageIndex)=>{
+  commands.length=0;
+  centered(14,14,'HAND OVER MAINTENANCE STATUS',true);
+  line(margin,37,W-margin,37,.8);
+  const infoY=43,dy=14;
+  const left=[['Date',prettyDate(r.date)],['Outgoing Crew',r.out.crew],['Shift Out',r.out.shift],['Incoming Crew',r.in.crew],['Shift In',r.in.shift]];
+  const right=[['Aircraft Registration',r.acReg],['Type of Inspection',r.inspection],['Work Order No.',r.workOrder],['Hangar In Date',prettyDate(r.hangarIn)],['Hangar Out Date',prettyDate(r.hangarOut)]];
+  for(let i=0;i<5;i++){labelValue(margin+4,infoY+i*dy,left[i][0],left[i][1],78,38);labelValue(430,infoY+i*dy,right[i][0],right[i][1],95,38);line(margin,infoY+i*dy+11,W-margin,infoY+i*dy+11,.25);}
+  let ty=infoY+5*dy+4;const widths=[28,76,414,91,197];const xs=[tableX];for(let i=0;i<widths.length;i++)xs.push(xs[i]+widths[i]);
+  const headH=23,rowH=22;rect(tableX,ty,tableW,headH,true);for(let x of xs)line(x,ty,x,ty+headH+pageCapacity*rowH,.45);line(tableX,ty,tableX+tableW,ty,.65);line(tableX,ty+headH,tableX+tableW,ty+headH,.65);
+  txt(xs[0]+6,ty+7,7.2,'No',true);txt(xs[1]+5,ty+7,7.2,'Reference No.',true);txt(xs[2]+(widths[2]/2)-28,ty+7,7.2,'Description',true);txt(xs[3]+12,ty+3,6.8,'Status',true);txt(xs[3]+8,ty+13,6.1,'O     P     C',true);txt(xs[4]+(widths[4]/2)-20,ty+7,7.2,'Remarks',true);
+  for(let i=0;i<pageCapacity;i++){const y=ty+headH+i*rowH;line(tableX,y+rowH,tableX+tableW,y+rowH,.42);const item=pageOrders[i];if(!item)continue;const globalIndex=pageIndex*pageCapacity+i+1;txt(xs[0]+7,y+7,6.8,String(globalIndex));txt(xs[1]+4,y+7,6.8,item.order||'-');const dlines=wrapPdf(`${item.acReg||''} ${item.description||''}`,82);dlines.slice(0,2).forEach((s,j)=>txt(xs[2]+4,y+3+j*8,6.4,s));const code=statusCode(item.docStatus);const codeX=xs[3]+(code==='O'?13:code==='P'?38:63);txt(codeX,y+7,7.5,'X',true);const rlines=wrapPdf(item.remark||'',37);rlines.slice(0,2).forEach((s,j)=>txt(xs[4]+4,y+3+j*8,6.4,s));}
+  const tableBottom=ty+headH+pageCapacity*rowH;
+  const footY=tableBottom+8;const footH=87;
+  rect(tableX,footY,tableW,footH,false);line(W/2,footY,W/2,footY+footH,.5);line(tableX,footY+15,W-margin,footY+15,.5);
+  centered(footY+3,7,'');
+  txt(tableX+widths[0]+10,footY+4,7.3,'OUTGOING CREW',true);txt(W/2+widths[0]+10,footY+4,7.3,'INCOMING CREW',true);
+  const colW=(tableW/2)/2;
+  const sides=[{x:tableX+5,a:r.out,b:r.out.manager?'manager':null},{x:W/2+5,a:r.in,b:r.in.manager?'manager':null}];
+  sides.forEach((side,si)=>{
+    const base=side.x;const crew=side.a;const manager=si===0?r.out:r.in;const split=base+colW-2;
+    txt(base,footY+22,6.5,'SUPERVISOR',true);txt(split,footY+22,6.5,'MANAGER',true);
+    txt(base,footY+34,6.2,'Name : '+(crew.supervisor||'-'));txt(base,footY+45,6.2,'ID No.: '+(crew.supervisorId||'-'));txt(base,footY+56,6.2,'Time : '+(crew.time||'-'));txt(base,footY+68,6.2,'Sign : __________________');
+    txt(split,footY+34,6.2,'Name : '+(manager.manager||'-'));txt(split,footY+45,6.2,'ID No.: '+(manager.managerId||'-'));txt(split,footY+56,6.2,'Time : '+(manager.time||'-'));txt(split,footY+68,6.2,'Sign : __________________');
+  });
+  txt(margin,footY+footH+10,6.5,'Form No.: GMFQ-392');txt(W-margin-55,footY+footH+10,6.5,`Page ${pageIndex+1} of ${pages.length}`);
+  pageStreams.push(commands.join('\n'));
+ });
+ const objs=[];const add=o=>{objs.push(o);return objs.length;};
+ add('<< /Type /Catalog /Pages 2 0 R >>');
+ add('');
+ const font1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+ const font2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ const pageRefs=[];
+ pageStreams.forEach(stream=>{const contentId=add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);const pageId=add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${font1} 0 R /F2 ${font2} 0 R >> >> /Contents ${contentId} 0 R >>`);pageRefs.push(pageId);});
+ objs[1]=`<< /Type /Pages /Kids [${pageRefs.map(n=>`${n} 0 R`).join(' ')}] /Count ${pageRefs.length} >>`;
+ let pdf='%PDF-1.4\n%DRCS\n';const offsets=[0];for(let i=0;i<objs.length;i++){offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${objs[i]}\nendobj\n`;}
+ const xref=pdf.length;pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';pdf+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ return new Blob([pdf],{type:'application/pdf'});
+}
+// Backup / restore
+function downloadText(name,text,mime){const blob=new Blob([text],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
+document.getElementById('backupBtn').addEventListener('click',()=>downloadText(`Backup_Daily_Report_Componen_Shop_${todayISO()}.json`,JSON.stringify(rows,null,2),'application/json'));
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed)||parsed.some(x=>!x.acReg||!x.order||!x.description))throw new Error('Format tidak cocok');rows=parsed.map(x=>({...x,id:(/^[A-Za-z0-9_-]{1,80}$/.test(String(x.id||''))?String(x.id):uuid()),archived:!!x.archived}));selected.clear();saveData();renderTable();showToast(`Import berhasil: ${rows.length} data.`);}catch(err){showToast('Import gagal. Pastikan file JSON berasal dari Backup aplikasi ini.');}e.target.value='';});
+// Clicking backdrop closes only the top visible dialog.
+document.querySelectorAll('.overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('show');}));
+</script>
+</body>
+</html>
